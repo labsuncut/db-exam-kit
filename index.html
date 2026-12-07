@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DB Programming Exam Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, warm and focused, for one student the night before
+   IDEA the Oracle course lab sheet: the five DEMO sales tables are the world every answer lives in
+   PICTURE the DEMO schema drawn as linked table cards with PK/FK, under the title
+   COLOUR white ground, ink #16120f, Oracle red #c74634 dominant, sand #f4efe8 panels, green #2f7d4f for correct only
+   TYPE IBM Plex Sans 700 titles + Plex Sans body, JetBrains Mono code
+   LAYOUT title + progress row, schema band, sticky tab bar, one section at a time; phone stacks schema vertically */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141110);--ink:light-dark(#16120f,#f1ebe5);--mut:light-dark(#6b625b,#a99f97);--red:light-dark(#c74634,#ef7160);--redbg:light-dark(#fbeae6,#3a1d18);--sand:light-dark(#f4efe8,#1f1b19);--line:light-dark(#e3dbd2,#352f2b);--ok:light-dark(#2f7d4f,#6fcf97);--okbg:light-dark(#e6f4ec,#173226);--bad:light-dark(#b3261e,#ff8a80);--code:light-dark(#1d1a18,#0c0a09);--codeink:#f3ede6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--red);color:#fff}
+header .wrap{padding-top:28px;padding-bottom:24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+header p{margin:8px 0 0;max-width:60ch;opacity:.92}
+.ring{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.ring b{font-size:34px;line-height:1}
+.ring small{display:block;opacity:.9;font-size:13px}
+.schema{background:var(--sand);border-bottom:1px solid var(--line)}
+.schema .wrap{padding-top:22px;padding-bottom:22px}
+.er{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch}
+.tb{background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px;position:relative}
+.tb h4{margin:0;padding:7px 10px;background:var(--ink);color:var(--bg);font:600 13px "JetBrains Mono",monospace}
+.tb ul{list-style:none;margin:0;padding:6px 10px 8px}
+.tb li{font-family:"JetBrains Mono",monospace;font-size:12.5px;overflow-wrap:anywhere;line-height:1.5}
+.pk{color:var(--red);font-weight:600}.fk{color:var(--ok);font-weight:600}
+.tag{font-size:11px;border-radius:4px;padding:0 4px;margin-left:4px;font-family:"IBM Plex Sans";font-weight:600}
+.tag.p{background:var(--redbg);color:var(--red)}.tag.f{background:var(--okbg);color:var(--ok)}
+.rel{margin:12px 0 0;font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px 18px}
+.rel span{white-space:nowrap}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:9px 14px;border-radius:999px;font-weight:500;font-size:15px;min-height:42px;display:flex;align-items:center}
+nav a:hover{background:var(--sand)}
+nav a[aria-current]{background:var(--red);color:#fff}
+main .wrap{padding-top:28px;padding-bottom:64px}
+section{display:none}section.on{display:block}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+h3{font-size:20px;margin:28px 0 8px;line-height:1.25}
+.lead{color:var(--mut);margin:0 0 20px;max-width:70ch}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--sand);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin-top:0}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin:4px 0}
+pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:14px 16px;font:13.5px/1.55 "JetBrains Mono",monospace;overflow-x:auto;margin:10px 0;position:relative}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--redbg);color:var(--red);padding:1px 5px;border-radius:4px}
+.kw{color:#ff9e8a}.cm{color:#9a918a}.st{color:#a8e3b5}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--sand)}
+.warn{border-left:4px solid var(--red);background:var(--redbg);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.focus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.clo{border-top:6px solid var(--red)}
+.check{list-style:none;padding:0;margin:8px 0 0}
+.check li{margin:0}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--red);flex:none}
+.prof{background:var(--ink);color:var(--bg);border-radius:12px;padding:18px 20px;margin-bottom:20px}
+.prof h3{margin:0 0 6px;color:inherit}
+.prof p{margin:6px 0}
+.prof .ar{direction:rtl;font-size:17px;opacity:.95}
+button,.btn{font:600 15px "IBM Plex Sans",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--red)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:6px 14px;min-height:38px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flash{perspective:1200px;max-width:720px;margin:0 auto}
+.fc{position:relative;min-height:280px;cursor:pointer;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:26px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.front{background:var(--sand)}
+.back{background:var(--ink);color:var(--bg);transform:rotateY(180deg)}
+.face .q{font-size:clamp(19px,2.6vw,24px);font-weight:600;line-height:1.3}
+.face .a{font-size:17px;white-space:pre-wrap}
+.face .a code{background:transparent;color:inherit;font-size:15px}
+.face small{position:absolute;top:14px;left:20px;color:var(--mut);font-size:13px}
+.back small{color:inherit;opacity:.7}
+.count{text-align:center;color:var(--mut);margin:10px 0 0}
+.qz{max-width:820px}
+.qitem{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.qitem p{margin:0 0 10px;font-weight:600}
+.qitem pre{margin:6px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;border-radius:10px;font-weight:500;display:flex;gap:10px}
+.opts button b{color:var(--mut)}
+.opts button.right{background:var(--okbg);border-color:var(--ok);color:var(--ink)}
+.opts button.wrong{background:var(--redbg);border-color:var(--bad)}
+.why{margin-top:10px;font-size:15px;color:var(--mut);display:none}
+.qitem.done .why{display:block}
+.score{position:sticky;top:62px;z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.score b{font-size:22px}
+.meter{flex:1 1 160px;height:10px;background:var(--sand);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+details{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:var(--bg)}
+details summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details summary::after{content:"Show answer";color:var(--red);font-size:14px;white-space:nowrap}
+details[open] summary::after{content:"Hide"}
+details .in{padding:0 18px 14px}
+.out{background:var(--okbg);color:var(--ink);border-left:4px solid var(--ok);padding:10px 14px;border-radius:0 8px 8px 0;font:14px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap}
+.cheat{columns:3 300px;column-gap:18px}
+.cheat .card{break-inside:avoid;margin:0 0 16px;background:var(--bg)}
+.cheat pre{font-size:12.5px;padding:10px 12px}
+.cheat li,.cheat p{font-size:14.5px}
+footer{color:var(--mut);font-size:14px;padding:20px 0 40px;text-align:center}
+@media(max-width:900px){.er{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.er .tb{flex:0 0 210px;scroll-snap-align:start}.focus{grid-template-columns:1fr}}
+@media(max-width:600px){header .wrap{grid-template-columns:1fr}.cols{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 4px}.fc{min-height:320px}.face{padding:22px 18px}.score{top:58px}}
+@media(prefers-reduced-motion:reduce){.fc{transition:none}.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div>
+    <h1>Database Programming: exam night kit</h1>
+    <p>SQL, PL/SQL and Oracle APEX, built from your course files, the topic list and the professor's voice note. Every example uses the five DEMO sales tables.</p>
+  </div>
+  <div class="ring" aria-live="polite"><div><b id="pct">0%</b><small>topics ticked off</small></div></div>
+</div></header>
+
+<div class="schema"><div class="wrap">
+  <div class="er" id="er"></div>
+  <p class="rel"><span>DEMO_STATES.state_id → DEMO_CUSTOMERS.cust_state</span><span>DEMO_CUSTOMERS.customer_id → DEMO_ORDERS.customer_id</span><span>DEMO_ORDERS.order_id → DEMO_ORDER_ITEMS.order_id (ON DELETE CASCADE)</span><span>DEMO_PRODUCT_INFO.product_id → DEMO_ORDER_ITEMS.product_id</span></p>
+</div></div>
+
+<nav><div class="wrap" id="tabs">
+  <a href="#focus">Focus</a><a href="#sql">SQL</a><a href="#plsql">PL/SQL</a><a href="#apex">APEX</a><a href="#cards">Flashcards</a><a href="#quiz">Quiz</a><a href="#output">Predict output</a><a href="#cheat">Cheat sheet</a>
+</div></nav>
+
+<main><div class="wrap">
+
+<section id="s-focus">
+  <div class="prof" id="prof">
+    <h3>What the professor said in the voice note</h3>
+    <p class="ar">الامتحان: تيبلز وفيوز وهاي التفاصيل، بتبنوها بالـ wizard، عادي بتظبط معك. البي ال اس كيو ال اللي عملها الدكتور، منها بالـ wizard ومنها بتكتبوا الكود. والجزء الثالث الشاشات، وكمان بتنعمل بالـ wizard. الأمور سهلة.</p>
+    <p><b>In short:</b> the exam is practical, in APEX, in three parts. <b>1.</b> Build tables and views (with keys, constraints and so on) using the wizard. <b>2.</b> PL/SQL: the same programs done in class. Some you create with the wizard, some you write as code. <b>3.</b> Screens (APEX pages), also made with the wizard. He says it's easy.</p>
+    <p style="opacity:.8;font-size:14px;margin-bottom:0">Transcribed by machine from a 31-second clip, so a word or two may be off. The middle part, where he lists which PL/SQL programs, was unclear.</p>
+  </div>
+  <h2>The exam, step by step in APEX</h2>
+  <p class="lead">Practise these clicks in your workspace tonight if you can. If you can do all three parts from memory, you're ready.</p>
+  <div class="focus">
+    <div class="card clo"><h3>Part 1: tables and views</h3><ol style="padding-left:20px;margin:6px 0 0">
+      <li>SQL Workshop → <b>Object Browser</b> → Create (+) → <b>Table</b>.</li>
+      <li>Table name, then add each column: name, type (NUMBER, VARCHAR2 + length, DATE), Not Null.</li>
+      <li><b>Primary key</b>: pick the ID column. For the ID choose identity / sequence if asked, or leave it if data supplies it.</li>
+      <li><b>Foreign key</b> (Constraints): column → referenced table and its PK. Optional ON DELETE CASCADE.</li>
+      <li><b>Check / Unique</b> constraints, e.g. <code>QUANTITY &gt; 0</code>.</li>
+      <li>Create. Build <b>parents first</b>.</li>
+      <li><b>View</b>: Object Browser → Create → View → name → paste <b>only the SELECT</b> → Preview SQL → Create.</li>
+      <li><b>Index</b>: Create → Index → table → Normal → column. <b>Sequence</b>: Create → Sequence → start with, increment by.</li>
+      <li>Data: open the table → <b>Data</b> tab → Insert Row, or Data Workshop → Load Data from Excel (parents first).</li>
+    </ol></div>
+    <div class="card clo"><h3>Part 2: PL/SQL</h3><ol style="padding-left:20px;margin:6px 0 0">
+      <li><b>Wizard</b>: Object Browser → Create → Procedure / Function / Package / Trigger → name → add parameters (name, IN/OUT, type) → write the body → Create. It compiles for you; red errors show the line.</li>
+      <li><b>Code</b>: SQL Commands → type the whole <code>CREATE OR REPLACE …</code> → Run. One block at a time.</li>
+      <li><b>Test</b> a procedure: <code>BEGIN proc(1); END;</code>. A function: <code>SELECT func(1) FROM dual;</code></li>
+      <li>Know by heart: count customers, show state by code (IN + NO_DATA_FOUND), order count with OUT, available-product count, lowest price, order total, a package with spec + body.</li>
+      <li>Also anonymous blocks: IF/CASE, 3 loops, cursors, exceptions. See the PL/SQL tab.</li>
+    </ol></div>
+    <div class="card clo"><h3>Part 3: screens</h3><ol style="padding-left:20px;margin:6px 0 0">
+      <li>App Builder → <b>Create</b> → Use Create App Wizard → name → Create Application → <b>Run</b>.</li>
+      <li>Add a page: app → <b>Create Page</b> → Classic Report or Interactive Report → table → tick <b>Include Form Page</b> → Create Page.</li>
+      <li>Form page: Create Page → Form → table → Primary Key column.</li>
+      <li>Also know: Interactive Grid, Cards, Chart, Master Detail.</li>
+      <li>Page Designer: change labels, page title, region title. Select List with an LOV query.</li>
+      <li>Run it: add a row with Create, edit with the pencil, use IR Actions (filter, sort, download).</li>
+      <li>Polish: Theme Roller (Save As), Quick Edit, Breadcrumbs.</li>
+    </ol></div>
+  </div>
+  <h2 style="margin-top:32px">The official topic list</h2>
+  <p class="lead">Tick each topic once you can explain it out loud and write its code from memory. Your ticks stay on this device.</p>
+  <div class="focus" id="focusList"></div>
+  <h3>Suggested order for tonight</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Step</th><th>What to do</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>If you have your APEX workspace: do the three exam parts above once, by hand.</td><td>45 min</td></tr>
+      <tr><td>1</td><td>Read the SQL, PL/SQL and APEX notes once, fast. Look at the code, say what each line does.</td><td>60 min</td></tr>
+      <tr><td>2</td><td>Do the Predict output drills without peeking. These mirror the labs.</td><td>30 min</td></tr>
+      <tr><td>3</td><td>Take the quiz. Re-read the notes for every wrong answer.</td><td>30 min</td></tr>
+      <tr><td>4</td><td>Flashcards until you get them all. Then sleep.</td><td>20 min</td></tr>
+      <tr><td>5</td><td>Morning: cheat sheet only.</td><td>15 min</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="s-sql">
+  <h2>SQL (CLO1)</h2>
+  <p class="lead">Tables and relationships, keys, constraints, indexes, sequences, views and joins.</p>
+  <div class="cols">
+    <div class="card"><h3>Tables, PK and FK</h3><ul>
+      <li><b>Primary key</b> = UNIQUE + NOT NULL. Oracle builds an index for it automatically.</li>
+      <li><b>Foreign key</b> = child value must exist in the parent. Breaking it gives <code>ORA-02291</code> (parent key not found).</li>
+      <li>Create order: STATES → CUSTOMERS → PRODUCT_INFO → ORDERS → ORDER_ITEMS. Parents first, always. Same rule for entering data.</li>
+      <li>Deleting a parent that still has children: <code>ORA-02292</code>. Except order → items, which has <code>ON DELETE CASCADE</code>.</li>
+      <li>IDENTITY column (<code>GENERATED BY DEFAULT ON NULL AS IDENTITY</code>) creates the ID for you. Don't type it.</li>
+    </ul></div>
+    <div class="card"><h3>The 5 constraint types</h3><ul>
+      <li><b>PRIMARY KEY</b>: one unique ID per row. USER_CONSTRAINTS type <code>P</code></li>
+      <li><b>FOREIGN KEY</b>: link to parent. Type <code>R</code> (referential)</li>
+      <li><b>CHECK</b>: allowed values, e.g. <code>quantity &gt; 0</code>. Type <code>C</code></li>
+      <li><b>NOT NULL</b>: value required. Also shows as type <code>C</code></li>
+      <li><b>UNIQUE</b>: no duplicates, NULL allowed. Type <code>U</code></li>
+      <li><b>DEFAULT</b> is not a constraint, it fills a value when the column is omitted.</li>
+    </ul></div>
+  </div>
+<pre>CREATE TABLE demo_order_items (
+  order_item_id NUMBER GENERATED BY DEFAULT ON NULL AS IDENTITY PRIMARY KEY,
+  order_id      NUMBER NOT NULL,
+  product_id    NUMBER NOT NULL,
+  unit_price    NUMBER(12,2) NOT NULL,   -- 12 digits total, 2 after the point
+  quantity      NUMBER(12,2) NOT NULL,
+  CONSTRAINT demo_items_order_fk FOREIGN KEY (order_id)
+    REFERENCES demo_orders(order_id) ON DELETE CASCADE,
+  CONSTRAINT demo_items_product_fk FOREIGN KEY (product_id)
+    REFERENCES demo_product_info(product_id),
+  CONSTRAINT demo_items_qty_ck CHECK (quantity &gt; 0)
+);
+
+ALTER TABLE t ADD CONSTRAINT t_pk PRIMARY KEY (id);
+ALTER TABLE t ADD CONSTRAINT t_ck CHECK (list_price &gt;= 0);</pre>
+  <div class="warn">CREATE / ALTER / DROP are <b>DDL</b>: they COMMIT automatically and ROLLBACK cannot undo them.</div>
+
+  <div class="cols">
+    <div class="card"><h3>Indexes</h3>
+<pre>CREATE INDEX dbp_customers_email_ix
+  ON demo_customers (cust_email);
+-- composite: column order matters
+CREATE INDEX dbp_products_cat_price_ix
+  ON demo_product_info (category, list_price);</pre>
+    <ul>
+      <li>Index = physical structure that speeds up searches. Constraint = logical rule.</li>
+      <li>Costs space and slows INSERT/UPDATE/DELETE.</li>
+      <li>Oracle may still do a full scan: small table, non-selective filter, <code>UPPER(col)</code>, <code>LIKE '%x'</code>.</li>
+      <li>A UNIQUE index is not a primary key (PK also forbids NULL).</li>
+    </ul></div>
+    <div class="card"><h3>Sequences</h3>
+<pre>CREATE SEQUENCE dbp_lab_seq
+  START WITH 1001 INCREMENT BY 1
+  NOCYCLE CACHE 20;
+
+INSERT INTO t (id, txt)
+VALUES (dbp_lab_seq.NEXTVAL, 'First');  -- 1001
+SELECT dbp_lab_seq.CURRVAL FROM dual;   -- 1001</pre>
+    <ul>
+      <li><code>NEXTVAL</code> gives the next number. <code>CURRVAL</code> = last NEXTVAL in this session.</li>
+      <li>CURRVAL before any NEXTVAL: <code>ORA-08002</code>.</li>
+      <li>ROLLBACK never gives a number back, so gaps are normal.</li>
+      <li>Never use <code>MAX(id)+1</code>. In APEX use <code>INSERT ... RETURNING id INTO</code>.</li>
+    </ul></div>
+  </div>
+
+  <h3>Views</h3>
+<pre>CREATE OR REPLACE VIEW dbp_v_customer_order_count AS
+SELECT c.customer_id, c.cust_first_name, COUNT(o.order_id) AS order_count
+FROM demo_customers c
+LEFT JOIN demo_orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.cust_first_name
+WITH READ ONLY;</pre>
+  <ul>
+    <li>A view is a <b>saved SELECT</b>. It stores the query, not the rows, so it is always current.</li>
+    <li>A <b>materialized view</b> stores the result rows (a photograph) and must be refreshed.</li>
+    <li>A GROUP BY view can't be updated. <code>WITH READ ONLY</code> blocks all DML through it.</li>
+    <li>In Object Browser's view wizard paste <b>only the SELECT</b>. The wizard writes CREATE VIEW itself.</li>
+  </ul>
+
+  <h3>Joins</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Join</th><th>Keeps</th><th>On the seed data</th></tr></thead>
+    <tbody>
+      <tr><td>INNER JOIN</td><td>only matching rows</td><td>customers ⋈ orders → Amina only</td></tr>
+      <tr><td>LEFT JOIN</td><td>all rows of the left table</td><td>Amina 1 order, Omar NULL</td></tr>
+      <tr><td>RIGHT JOIN</td><td>all rows of the right table</td><td>same as LEFT with tables swapped</td></tr>
+      <tr><td>FULL OUTER JOIN</td><td>everything from both</td><td>includes unmatched on both sides</td></tr>
+      <tr><td>CROSS JOIN</td><td>every combination, no ON</td><td>3 states × 2 products = 6 rows</td></tr>
+      <tr><td>SELF JOIN</td><td>table joined to itself, two aliases</td><td>customers in the same city</td></tr>
+    </tbody>
+  </table></div>
+<pre>-- every customer with how many orders, including zero
+SELECT c.cust_first_name, COUNT(o.order_id) AS order_count
+FROM demo_customers c
+LEFT JOIN demo_orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.cust_first_name;      -- Amina 1, Omar 0
+
+-- customers who never ordered (anti-join)
+SELECT c.cust_first_name
+FROM demo_customers c
+LEFT JOIN demo_orders o ON o.customer_id = c.customer_id
+WHERE o.order_id IS NULL;                        -- Omar
+
+-- three tables: who bought what
+SELECT c.cust_first_name, p.product_name, i.quantity
+FROM demo_customers c
+JOIN demo_orders o      ON o.customer_id = c.customer_id
+JOIN demo_order_items i ON i.order_id   = o.order_id
+JOIN demo_product_info p ON p.product_id = i.product_id;</pre>
+  <div class="warn"><b>Traps:</b> with LEFT JOIN use <code>COUNT(o.order_id)</code>, not <code>COUNT(*)</code> (that counts Omar as 1). A filter on the right table in <b>WHERE</b> turns a LEFT JOIN into an INNER JOIN; put it in <b>ON</b> to keep all left rows. Ambiguous column without alias: <code>ORA-00918</code>.</div>
+  <p>Clause order you write: <b>SELECT · FROM · JOIN · WHERE · GROUP BY · HAVING · ORDER BY</b>. WHERE filters rows, HAVING filters groups (can use SUM/COUNT).</p>
+</section>
+
+<section id="s-plsql">
+  <h2>PL/SQL (CLO2)</h2>
+  <p class="lead">Blocks, variables, IF/CASE, loops, cursors, procedures, functions, packages and exceptions.</p>
+  <div class="cols">
+    <div class="card"><h3>Block structure</h3>
+<pre>DECLARE                 -- optional: variables
+  l_total NUMBER := 0;
+BEGIN                   -- required: statements
+  l_total := 2 * 15;
+  DBMS_OUTPUT.PUT_LINE('Total=' || l_total);
+EXCEPTION               -- optional: errors
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE(SQLERRM);
+END;                    -- required
+/</pre>
+    <ul><li><code>:=</code> assigns, <code>=</code> compares, <code>||</code> joins text.</li>
+    <li><code>/</code> runs the block in SQL Scripts. It is not PL/SQL.</li></ul></div>
+    <div class="card"><h3>Variables and types</h3>
+<pre>l_price  demo_product_info.list_price%TYPE;  -- one column's type
+l_cust   demo_customers%ROWTYPE;             -- a whole row
+l_count  PLS_INTEGER := 0;
+l_name   VARCHAR2(30) := 'Ali';
+c_rate   CONSTANT NUMBER := 0.16;
+
+SELECT * INTO l_cust FROM demo_customers
+WHERE cust_email = 'amina@example.edu';
+DBMS_OUTPUT.PUT_LINE(l_cust.cust_first_name);</pre>
+    <ul><li><b>SELECT INTO must return exactly 1 row.</b> 0 rows → NO_DATA_FOUND, 2+ → TOO_MANY_ROWS.</li>
+    <li><code>SELECT COUNT(*) INTO</code> always returns one row, never NO_DATA_FOUND.</li></ul></div>
+  </div>
+
+  <h3>IF and the four CASE forms</h3>
+<pre>IF l_price &gt;= 500 THEN  DBMS_OUTPUT.PUT_LINE('Expensive');
+ELSIF l_price &gt;= 100 THEN DBMS_OUTPUT.PUT_LINE('Medium');   -- ELSIF, not ELSEIF
+ELSE DBMS_OUTPUT.PUT_LINE('Cheap');
+END IF;</pre>
+  <div class="scroll"><table>
+    <thead><tr><th>Form</th><th>Example</th><th>Ends with</th><th>No match, no ELSE</th></tr></thead>
+    <tbody>
+      <tr><td>Simple CASE statement</td><td><code>CASE l_status WHEN 'P' THEN put_line('Paid'); ... END CASE;</code></td><td><code>END CASE;</code></td><td>CASE_NOT_FOUND error</td></tr>
+      <tr><td>Searched CASE statement</td><td><code>CASE WHEN l_qty &gt;= 10 THEN ...; END CASE;</code></td><td><code>END CASE;</code></td><td>CASE_NOT_FOUND error</td></tr>
+      <tr><td>Simple CASE expression</td><td><code>l_lbl := CASE l_flag WHEN 'Y' THEN 'Enabled' ELSE 'Disabled' END;</code></td><td><code>END</code></td><td>returns NULL</td></tr>
+      <tr><td>Searched CASE expression</td><td><code>l_g := CASE WHEN l_score &gt;= 90 THEN 'A' WHEN l_score &gt;= 70 THEN 'B' ELSE 'C' END;</code></td><td><code>END</code></td><td>returns NULL</td></tr>
+    </tbody>
+  </table></div>
+  <p>Only the first TRUE branch runs, so test the <b>highest threshold first</b>.</p>
+
+  <h3>Three loops</h3>
+<pre>FOR i IN 1..3 LOOP                    -- known count, counter is automatic
+  DBMS_OUTPUT.PUT_LINE('Step ' || i); -- never write i := i + 1
+END LOOP;                             -- FOR i IN REVERSE 1..3 → 3,2,1
+
+WHILE l_n &lt;= 3 LOOP                   -- checks BEFORE each pass
+  DBMS_OUTPUT.PUT_LINE(l_n);
+  l_n := l_n + 1;                     -- forget this = endless loop
+END LOOP;
+
+LOOP                                  -- basic loop
+  l_n := l_n + 1;
+  EXIT WHEN l_n &gt; 2;                  -- the stop button; position changes output
+  DBMS_OUTPUT.PUT_LINE('Row ' || l_n);
+END LOOP;</pre>
+
+  <h3>Cursors</h3>
+  <div class="cols">
+    <div class="card"><h3>Implicit (Oracle manages it)</h3>
+<pre>UPDATE demo_product_info
+SET list_price = list_price + 1
+WHERE product_avail = 'Y';
+DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);  -- 2</pre>
+    <ul><li><code>SQL%ROWCOUNT</code> rows affected by last DML</li><li><code>SQL%FOUND</code> TRUE if ≥ 1 row</li><li><code>SQL%NOTFOUND</code> TRUE if 0 rows</li></ul></div>
+    <div class="card"><h3>Explicit: OPEN, FETCH, CLOSE</h3>
+<pre>DECLARE
+  CURSOR c_products IS
+    SELECT product_name FROM demo_product_info;
+  l_name demo_product_info.product_name%TYPE;
+BEGIN
+  OPEN c_products;
+  LOOP
+    FETCH c_products INTO l_name;
+    EXIT WHEN c_products%NOTFOUND;  -- right after FETCH
+    DBMS_OUTPUT.PUT_LINE(l_name);
+  END LOOP;
+  CLOSE c_products;
+END;</pre>
+    <p>Attributes: <code>%FOUND %NOTFOUND %ROWCOUNT %ISOPEN</code>.</p></div>
+  </div>
+<pre>-- Cursor FOR loop: Oracle opens, fetches and closes for you
+FOR r IN (SELECT cust_first_name, credit_limit FROM demo_customers) LOOP
+  DBMS_OUTPUT.PUT_LINE(r.cust_first_name || ' ' || r.credit_limit);
+END LOOP;
+
+-- Cursor with a parameter
+CURSOR c_orders(p_cust NUMBER) IS
+  SELECT order_id FROM demo_orders WHERE customer_id = p_cust;
+OPEN c_orders(1);</pre>
+
+  <h3>Procedure vs function vs package</h3>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Procedure</th><th>Function</th><th>Package</th></tr></thead>
+    <tbody>
+      <tr><td>Is</td><td>a saved action</td><td>a saved calculator</td><td>a toolbox grouping both</td></tr>
+      <tr><td>Returns</td><td>nothing, or values via OUT</td><td>exactly one value with RETURN</td><td>its members do</td></tr>
+      <tr><td>Call</td><td><code>BEGIN p(1); END;</code></td><td><code>SELECT f(1) FROM dual;</code> or <code>x := f(1);</code></td><td><code>pkg.member(...)</code></td></tr>
+      <tr><td>Parts</td><td colspan="2">header, IS/AS, declarations, BEGIN, EXCEPTION, END</td><td>SPEC (public list) then BODY (code)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+<pre>CREATE OR REPLACE PROCEDURE dbp_teach_orders_count(
+  p_customer_id IN  NUMBER,
+  p_result      OUT NUMBER
+) AS
+BEGIN
+  SELECT COUNT(*) INTO p_result
+  FROM demo_orders
+  WHERE customer_id = p_customer_id;
+END;
+/
+DECLARE
+  l_answer NUMBER;          -- OUT needs a variable
+BEGIN
+  dbp_teach_orders_count(1, l_answer);
+  DBMS_OUTPUT.PUT_LINE('Orders = ' || l_answer);
+END;</pre>
+<pre>CREATE OR REPLACE FUNCTION dbp_order_total(
+  p_order_id IN NUMBER
+) RETURN NUMBER IS
+  l_total NUMBER(12,2);
+BEGIN
+  SELECT NVL(SUM(quantity * unit_price), 0)
+  INTO l_total
+  FROM demo_order_items
+  WHERE order_id = p_order_id;
+  RETURN l_total;          -- must RETURN on every path
+END;
+/
+SELECT order_id, dbp_order_total(order_id)
+FROM demo_orders;          -- 30</pre>
+  </div>
+  <ul>
+    <li><b>IN</b> (default): value goes in, read-only, can be a literal. <b>OUT</b>: value comes back, caller must pass a variable. <b>IN OUT</b>: goes in, gets changed, comes back.</li>
+    <li>Creating a procedure does not run it. You must call it.</li>
+    <li>Function ending without RETURN: <code>ORA-06503</code>.</li>
+  </ul>
+<pre>CREATE OR REPLACE PACKAGE dbp_teach_orders_pkg AS          -- 1. SPEC: the menu
+  FUNCTION  count_for(p_customer_id IN NUMBER) RETURN NUMBER;
+  PROCEDURE print_for(p_customer_id IN NUMBER);
+END dbp_teach_orders_pkg;
+/
+CREATE OR REPLACE PACKAGE BODY dbp_teach_orders_pkg AS     -- 2. BODY: the kitchen
+  FUNCTION count_for(p_customer_id IN NUMBER) RETURN NUMBER IS
+    l_count NUMBER;
+  BEGIN
+    SELECT COUNT(*) INTO l_count FROM demo_orders
+    WHERE customer_id = p_customer_id;
+    RETURN l_count;
+  END count_for;
+  PROCEDURE print_for(p_customer_id IN NUMBER) IS
+  BEGIN
+    DBMS_OUTPUT.PUT_LINE('Orders = ' || count_for(p_customer_id));
+  END print_for;
+END dbp_teach_orders_pkg;
+/
+BEGIN dbp_teach_orders_pkg.print_for(1); END;              -- 3. call with dot notation
+SELECT dbp_teach_orders_pkg.count_for(1) AS orders FROM dual;</pre>
+  <p>Compile <b>spec first, then body</b>. Only what's in the spec is public; body-only items are private. Check status in <code>USER_OBJECTS</code> (VALID/INVALID) and errors in <code>USER_ERRORS</code>.</p>
+
+  <h3>Exception handling</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Exception</th><th>Error</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td>NO_DATA_FOUND</td><td>ORA-01403</td><td>SELECT INTO found 0 rows</td></tr>
+      <tr><td>TOO_MANY_ROWS</td><td>ORA-01422</td><td>SELECT INTO found 2+ rows</td></tr>
+      <tr><td>ZERO_DIVIDE</td><td>ORA-01476</td><td>divide by zero</td></tr>
+      <tr><td>DUP_VAL_ON_INDEX</td><td>ORA-00001</td><td>duplicate primary key / unique value</td></tr>
+      <tr><td>VALUE_ERROR</td><td>ORA-06502</td><td>value too big for variable, bad number conversion</td></tr>
+      <tr><td>OTHERS</td><td>any</td><td>catch-all, always last</td></tr>
+    </tbody>
+  </table></div>
+<pre>DECLARE
+  e_bad_qty EXCEPTION;                       -- user-defined
+  l_qty NUMBER := 0;
+BEGIN
+  IF l_qty &lt;= 0 THEN
+    RAISE e_bad_qty;
+  END IF;
+EXCEPTION
+  WHEN e_bad_qty THEN
+    DBMS_OUTPUT.PUT_LINE('Quantity must be positive');
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('Code=' || SQLCODE || ' ' || SQLERRM);
+END;
+
+RAISE_APPLICATION_ERROR(-20001, 'Quantity must be greater than zero');
+-- code must be -20000 .. -20999; SQLERRM = 'ORA-20001: Quantity must be ...'</pre>
+  <ul>
+    <li>When an error happens, control <b>jumps</b> to EXCEPTION. Lines after the failing line never run.</li>
+    <li><code>SQLCODE</code> = error number, <code>SQLERRM</code> = error message.</li>
+    <li>Course pattern: <code>WHEN OTHERS THEN ROLLBACK TO sp; RAISE;</code></li>
+  </ul>
+
+  <h3>Transactions and triggers</h3>
+<pre>SAVEPOINT sp_price;                       -- bookmark
+UPDATE demo_product_info SET list_price = list_price + 10 WHERE product_id = 1;
+ROLLBACK TO sp_price;                     -- undo only what came after the bookmark
+
+CREATE OR REPLACE TRIGGER dbp_product_image_biu
+BEFORE INSERT OR UPDATE OF product_image ON demo_product_info
+FOR EACH ROW                              -- row trigger: :NEW and :OLD exist
+BEGIN
+  IF :NEW.product_image IS NOT NULL THEN
+    :NEW.image_last_update := SYSTIMESTAMP;
+  END IF;
+END;</pre>
+  <p>A trigger runs <b>by itself</b> on an event (INSERT/UPDATE/DELETE); a procedure runs only when called. INSERT has only <code>:NEW</code>, DELETE only <code>:OLD</code>.</p>
+</section>
+
+<section id="s-apex">
+  <h2>Oracle APEX (CLO3)</h2>
+  <p class="lead">An APEX application is <b>a group of web pages that read and manage database records</b>. Database (tables) → APEX app (pages) → browser (users).</p>
+  <div class="cols">
+    <div class="card"><h3>The environment</h3><ul>
+      <li><b>Workspace</b>: where you sign in. It is linked to a <b>schema</b> holding your tables.</li>
+      <li><b>App Builder</b>: create, edit and run applications.</li>
+      <li><b>SQL Workshop</b>: work with the database directly.
+        <ul><li><b>Object Browser</b>: view/create tables, views, indexes, sequences, procedures with wizards.</li>
+        <li><b>SQL Commands</b>: run one statement or one block.</li>
+        <li><b>SQL Scripts</b>: run a saved file of many statements (<code>/</code> after each PL/SQL block).</li></ul></li>
+      <li><b>Page Designer</b>: edit one page. <b>Shared Components</b>: things used by many pages (breadcrumbs, LOVs, navigation).</li>
+    </ul></div>
+    <div class="card"><h3>Create and run an app</h3><ol style="margin:6px 0 0;padding-left:20px">
+      <li>App Builder → <b>Create</b> → <b>Use Create App Wizard</b></li>
+      <li>Name it (e.g. Sales Training App)</li>
+      <li>Add Page → Interactive Report → DEMO_CUSTOMERS, tick <b>Include Form</b></li>
+      <li><b>Create Application</b></li>
+      <li><b>Run Application</b> → Home page opens; Developer Toolbar at the bottom</li>
+    </ol>
+    <p style="margin-bottom:0">Add a page later: App Builder → app → <b>Create Page</b> → Classic/Interactive Report, Data Source = Local Database, Source Type = Table, pick the table, Include Form Page.</p></div>
+  </div>
+
+  <h3>Page Designer: left, center, right</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Pane</th><th>Question it answers</th><th>What's there</th></tr></thead>
+    <tbody>
+      <tr><td>Left</td><td>What is on the page?</td><td>Tabs: Rendering (regions, items, buttons), Dynamic Actions, Processing</td></tr>
+      <tr><td>Center</td><td>What does it look like?</td><td>Layout grid</td></tr>
+      <tr><td>Right</td><td>How is it configured?</td><td><b>Property Editor</b> for the selected component</td></tr>
+    </tbody>
+  </table></div>
+  <p>A <b>page</b> holds <b>regions</b> (boxes: a report, a form, a chart). Regions hold <b>items</b> (fields named <code>P&lt;page&gt;_&lt;COLUMN&gt;</code>, e.g. <code>P10_CREDIT_LIMIT</code>) and <b>buttons</b>.</p>
+
+  <h3>Page types: pick by the user's task</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Page type</th><th>User wants to</th><th>Sales example</th></tr></thead>
+    <tbody>
+      <tr><td>Interactive Report</td><td>search, filter, sort, save views, download</td><td>Customer list</td></tr>
+      <tr><td>Classic Report</td><td>read a simple formatted list</td><td>States list</td></tr>
+      <tr><td>Form</td><td>add or edit one record</td><td>Customer details</td></tr>
+      <tr><td>Interactive Grid</td><td>edit many rows at once (if editing enabled)</td><td>Products</td></tr>
+      <tr><td>Cards</td><td>see records as tiles</td><td>Product cards</td></tr>
+      <tr><td>Chart</td><td>see trends</td><td>Orders by month</td></tr>
+      <tr><td>Calendar</td><td>see dated records</td><td>Scheduled visits</td></tr>
+      <tr><td>Faceted Search</td><td>filter by several choices</td><td>Category and price</td></tr>
+      <tr><td>Master Detail</td><td>edit a header and its lines</td><td>Order and order items</td></tr>
+      <tr><td>Wizard / Blank / Dashboard</td><td>multi-step entry / empty start / several indicators</td><td>New order / Home / Sales summary</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cols">
+    <div class="card"><h3>Classic vs Interactive Report</h3><ul>
+      <li><b>Classic Report + Form</b>: best for data entry. Create button opens the form; pencil icon opens it for editing. Filtering is what the developer built.</li>
+      <li><b>Interactive Report</b>: best for exploring. Users use the <b>Actions</b> menu: Filter, Sort, Columns, Highlight, Control Break, Aggregate, Compute, Chart, Group By, Pivot, Save Report, Download (CSV), Reset.</li>
+      <li>A search that finds nothing deletes nothing.</li>
+    </ul></div>
+    <div class="card"><h3>Forms</h3><ul>
+      <li>Create Page → Form → table → <b>Primary Key = CUSTOMER_ID</b>.</li>
+      <li>Don't delete the <b>Form Initialization</b> and <b>Form Processing</b> processes.</li>
+      <li>Page mode: <b>Modal Dialog</b> (centered) or <b>Drawer</b> (slides from side: Dialog Template = Drawer).</li>
+      <li>Item types: Text Field, Number Field, Select List, Date Picker, Text Area, Checkbox, Hidden.</li>
+      <li>Enter parent tables first or you get <code>ORA-02291</code>.</li>
+    </ul></div>
+  </div>
+
+  <h3>SQL inside APEX</h3>
+<pre>-- List of Values for a Select List item: show a name, save a code
+SELECT state_name AS display_value,
+       state_id   AS return_value
+FROM demo_states
+ORDER BY state_name;
+
+-- Report region source with a page item as bind variable
+SELECT order_id, order_total
+FROM demo_orders
+WHERE customer_id = :P10_CUSTOMER_ID;
+
+-- Validation (PL/SQL Expression): stop negative credit limits
+NVL(:P10_CREDIT_LIMIT, 0) &gt;= 0</pre>
+  <ul>
+    <li>Page items are used in SQL with a colon: <code>:P10_ITEM</code>. Logged-in user: <code>:APP_USER</code>.</li>
+    <li>A region's source can be a table, a SQL query, or a <b>view</b> (saves repeating a long join).</li>
+    <li><b>Validation</b> (Processing → Validations) runs on submit and can block saving. <b>Dynamic Action</b> (event → true/false action, e.g. Change → Show/Hide) only changes the screen; it does <b>not</b> protect data. <b>Constraint</b> protects data in the database.</li>
+  </ul>
+  <div class="cols">
+    <div class="card"><h3>Make it friendly</h3><ul>
+      <li><b>Label</b> = text the user sees; safe to change. <b>Item name</b> (P12_CUST_FIRST_NAME) is used by processes; don't rename.</li>
+      <li>Page Title, Region Title, Column Heading change the display, never the table column.</li>
+      <li><b>Breadcrumbs</b>: Shared Components → Navigation → Breadcrumbs (Home &gt; Customers).</li>
+    </ul></div>
+    <div class="card"><h3>Developer Toolbar</h3><ul>
+      <li><b>Theme Roller</b>: Run app → Customize → Theme Roller. Changes the look, not the data. <b>Save As</b> makes a new style.</li>
+      <li><b>Quick Edit</b>: click a component on the running page → jumps to it in Page Designer. ESC to exit.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="s-cards">
+  <h2>Flashcards</h2>
+  <p class="lead">Tap the card or press Space to flip. Arrow keys move. Mark the ones you knew and they drop out of the pile.</p>
+  <div class="chips" id="fcFilter"></div>
+  <div class="flash" style="margin-top:16px">
+    <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flip card">
+      <div class="face front"><small id="fcTopic"></small><div class="q" id="fcQ"></div></div>
+      <div class="face back"><small>Answer</small><div class="a" id="fcA"></div></div>
+    </div>
+    <p class="count" id="fcCount"></p>
+    <div class="bar" style="justify-content:center">
+      <button id="fcPrev">Previous</button>
+      <button id="fcAgain">Still learning</button>
+      <button class="pri" id="fcGot">Got it</button>
+      <button id="fcNext">Next</button>
+      <button id="fcReset">Reset pile</button>
+    </div>
+  </div>
+</section>
+
+<section id="s-quiz">
+  <h2>Practice quiz</h2>
+  <p class="lead">Pick an answer to see if it's right and why. Questions come from the labs, workbooks and slides.</p>
+  <div class="score"><span>Score <b id="qsc">0 / 0</b></span><div class="meter"><i id="qmeter"></i></div><div class="chips" id="qFilter"></div><button id="qShuffle">Shuffle and restart</button></div>
+  <div class="qz" id="qz"></div>
+</section>
+
+<section id="s-output">
+  <h2>Predict the output</h2>
+  <p class="lead">Say the exact output out loud before you open it. Seed data: Amina (order total 30) and Omar (no orders); Training Laptop 650, Training Mouse 15.</p>
+  <div id="po"></div>
+</section>
+
+<section id="s-cheat">
+  <h2>One-page cheat sheet</h2>
+  <p class="lead">For the morning. If something here feels unfamiliar, go back to its notes tab.</p>
+  <div class="cheat">
+    <div class="card"><h3>Symbols</h3><ul><li><code>:=</code> assign · <code>=</code> compare</li><li><code>||</code> join text · <code>;</code> end statement</li><li><code>/</code> run block in SQL Scripts</li><li><code>:P1_ITEM</code> APEX bind variable</li><li><code>%TYPE</code> column type · <code>%ROWTYPE</code> row</li></ul></div>
+    <div class="card"><h3>Block</h3><pre>DECLARE … BEGIN … EXCEPTION … END;</pre><p>Only BEGIN…END required. SELECT INTO = exactly 1 row.</p></div>
+    <div class="card"><h3>Keys and constraints</h3><ul><li>PK = unique + not null (P)</li><li>FK = must exist in parent (R) → ORA-02291</li><li>CHECK / NOT NULL (C) · UNIQUE (U)</li><li>Parents first: STATES, CUSTOMERS, PRODUCTS, ORDERS, ITEMS</li></ul></div>
+    <div class="card"><h3>Joins</h3><ul><li>INNER = matches only</li><li>LEFT = all left + NULLs</li><li>Count with <code>COUNT(o.order_id)</code></li><li>Right-table filter in ON keeps left rows</li><li>No-match: <code>WHERE o.order_id IS NULL</code></li></ul></div>
+    <div class="card"><h3>Index / sequence / view</h3><ul><li>Index speeds search, slows DML</li><li>NEXTVAL then CURRVAL; never rolled back</li><li>View = stored query, no rows; MV stores rows</li><li>GROUP BY view not updatable</li></ul></div>
+    <div class="card"><h3>IF / CASE</h3><ul><li><code>ELSIF</code>, highest threshold first</li><li>CASE statement → <code>END CASE;</code></li><li>CASE expression → <code>END</code></li><li>No match: statement = CASE_NOT_FOUND, expression = NULL</li></ul></div>
+    <div class="card"><h3>Loops</h3><ul><li>FOR i IN 1..n: auto counter, REVERSE</li><li>WHILE: test first, increment yourself</li><li>LOOP … EXIT WHEN … END LOOP</li></ul></div>
+    <div class="card"><h3>Cursors</h3><ul><li>Implicit: <code>SQL%ROWCOUNT / %FOUND / %NOTFOUND</code></li><li>Explicit: DECLARE CURSOR → OPEN → FETCH → EXIT WHEN %NOTFOUND → CLOSE</li><li>Cursor FOR loop: auto open/fetch/close</li></ul></div>
+    <div class="card"><h3>Procedure / function / package</h3><ul><li>Procedure = action; IN, OUT, IN OUT; <code>BEGIN p(..); END;</code></li><li>Function = RETURN one value; <code>SELECT f(..) FROM dual</code></li><li>Package = spec (public) then body; <code>pkg.member</code></li></ul></div>
+    <div class="card"><h3>Exceptions</h3><ul><li>NO_DATA_FOUND (0 rows) · TOO_MANY_ROWS (2+)</li><li>ZERO_DIVIDE · DUP_VAL_ON_INDEX · VALUE_ERROR</li><li><code>e EXCEPTION; RAISE e;</code></li><li><code>RAISE_APPLICATION_ERROR(-20001,'msg')</code>, -20000..-20999</li><li>SQLCODE / SQLERRM · OTHERS last</li></ul></div>
+    <div class="card"><h3>Transactions</h3><ul><li>SAVEPOINT sp; … ROLLBACK TO sp;</li><li>DDL auto-commits, can't roll back</li><li>Trigger fires on event; :NEW / :OLD in row triggers</li></ul></div>
+    <div class="card"><h3>APEX</h3><ul><li>Workspace ↔ schema; App Builder; SQL Workshop (Object Browser, SQL Commands, SQL Scripts)</li><li>Create App Wizard → Create Application → Run</li><li>Page → regions → items/buttons</li><li>Page Designer: left tree, center layout, right Property Editor</li><li>IR = explore (Actions menu); Classic + Form = data entry; IG = edit many</li><li>LOV: display_value, return_value</li><li>Validation protects; Dynamic Action only changes screen</li><li>Theme Roller, Quick Edit, Breadcrumbs (Shared Components)</li></ul></div>
+  </div>
+</section>
+
+</div></main>
+<footer>Built from the course files. Error codes for ZERO_DIVIDE, DUP_VAL_ON_INDEX and VALUE_ERROR are standard Oracle facts, not from the slides. Good luck tomorrow.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- schema ---------- */
+const TABLES=[
+ ["DEMO_STATES",[["state_id","p"],["state_name"]]],
+ ["DEMO_CUSTOMERS",[["customer_id","p"],["cust_first_name"],["cust_last_name"],["cust_city"],["cust_state","f"],["cust_email"],["credit_limit"]]],
+ ["DEMO_ORDERS",[["order_id","p"],["customer_id","f"],["order_total"],["order_timestamp"],["user_name"]]],
+ ["DEMO_ORDER_ITEMS",[["order_item_id","p"],["order_id","f"],["product_id","f"],["unit_price"],["quantity"]]],
+ ["DEMO_PRODUCT_INFO",[["product_id","p"],["product_name"],["category"],["product_avail"],["list_price"]]]
+];
+$("#er").innerHTML=TABLES.map(([n,cols])=>`<div class="tb"><h4>${n}</h4><ul>${cols.map(([c,k])=>`<li class="${k==="p"?"pk":k==="f"?"fk":""}">${c}${k==="p"?'<span class="tag p">PK</span>':k==="f"?'<span class="tag f">FK</span>':""}</li>`).join("")}</ul></div>`).join("");
+
+/* ---------- focus checklist ---------- */
+const TOPICS=[
+ ["1. SQL (CLO1)",["Database tables and relationships","Primary keys and foreign keys","Database constraints","Indexes and sequences","Views and JOIN operations"]],
+ ["2. PL/SQL (CLO2)",["PL/SQL fundamentals and block structure","Variables and data types","Conditional statements and control structures","Loops and cursors","Stored procedures","Functions","Packages","Exception handling"]],
+ ["3. Oracle APEX (CLO3)",["Introduction to Oracle APEX","APEX development environment","Application creation and execution","Pages and regions","Basic SQL integration in APEX apps"]]
+];
+let ticks=store.get("dbp_ticks",{});
+const drawFocus=()=>{
+  $("#focusList").innerHTML=TOPICS.map(([h,items],gi)=>`<div class="card clo"><h3>${h}</h3><ul class="check">${items.map((t,i)=>{const id=`t${gi}_${i}`;return `<li><label><input type="checkbox" id="${id}" ${ticks[id]?"checked":""}><span>${t}</span></label></li>`}).join("")}</ul></div>`).join("");
+  const total=TOPICS.reduce((a,[,i])=>a+i.length,0),done=Object.values(ticks).filter(Boolean).length;
+  $("#pct").textContent=Math.round(done/total*100)+"%";
+};
+drawFocus();
+$("#focusList").addEventListener("change",e=>{ticks[e.target.id]=e.target.checked;store.set("dbp_ticks",ticks);drawFocus()});
+
+/* ---------- tabs ---------- */
+const VIEWS=["focus","sql","plsql","apex","cards","quiz","output","cheat"];
+const route=()=>{
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"focus";
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="s-"+v));
+  document.querySelectorAll("#tabs a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v));
+};
+window.addEventListener("hashchange",()=>{route();document.querySelector("nav").scrollIntoView({block:"start"})});
+route();
+
+/* ---------- flashcards ---------- */
+const CARDS=[
+ ["SQL","What two rules does a PRIMARY KEY enforce?","UNIQUE and NOT NULL. Oracle also creates an index for it."],
+ ["SQL","What does a FOREIGN KEY guarantee?","Every child value exists in the parent table. Otherwise ORA-02291 parent key not found."],
+ ["SQL","In what order must the 5 DEMO tables be created (and filled)?","DEMO_STATES → DEMO_CUSTOMERS → DEMO_PRODUCT_INFO → DEMO_ORDERS → DEMO_ORDER_ITEMS. Parents before children."],
+ ["SQL","Which FK in the DEMO schema has ON DELETE CASCADE, and why only that one?","DEMO_ORDER_ITEMS.order_id. Deleting an order should remove its lines; deleting a product must not erase sales history."],
+ ["SQL","USER_CONSTRAINTS types P, R, C, U mean?","P = primary key, R = foreign key (referential), C = check (and NOT NULL), U = unique."],
+ ["SQL","What does NUMBER(12,2) mean?","Up to 12 digits in total, 2 of them after the decimal point."],
+ ["SQL","Can ROLLBACK undo CREATE TABLE / CREATE INDEX?","No. DDL commits automatically."],
+ ["SQL","What is an index and what does it cost?","A physical structure that speeds up searching. It costs disk space and slows INSERT/UPDATE/DELETE."],
+ ["SQL","Why might Oracle ignore an index?","Small table, non-selective filter, UPPER(col) or LIKE '%x' on the column, stale statistics. The optimizer picks the cheapest plan."],
+ ["SQL","NEXTVAL vs CURRVAL?","NEXTVAL generates the next number. CURRVAL returns the last NEXTVAL of this session (ORA-08002 if none yet)."],
+ ["SQL","Is a sequence number given back after ROLLBACK?","No. Gaps are normal."],
+ ["SQL","What does a view store?","Only the SELECT query (definition), not the rows. It is always current."],
+ ["SQL","View vs materialized view?","View = stored query, runs every time. Materialized view = stored result rows, needs refresh."],
+ ["SQL","What does WITH READ ONLY do on a view?","Blocks INSERT/UPDATE/DELETE through the view."],
+ ["SQL","INNER vs LEFT JOIN?","INNER keeps only matching rows. LEFT keeps every row of the left table, NULLs where nothing matches."],
+ ["SQL","Why COUNT(o.order_id) and not COUNT(*) after a LEFT JOIN?","COUNT(*) counts the NULL row, so a customer with no orders shows 1. COUNT(o.order_id) gives 0."],
+ ["SQL","How do you find customers who never ordered?","LEFT JOIN demo_orders o … WHERE o.order_id IS NULL (or NOT EXISTS)."],
+ ["SQL","WHERE vs HAVING?","WHERE filters rows before grouping. HAVING filters groups after GROUP BY and can use SUM/COUNT."],
+ ["SQL","What does CROSS JOIN return?","Every combination of rows. 3 states × 2 products = 6 rows. No ON clause."],
+ ["PL/SQL","The 4 sections of a PL/SQL block, and which are required?","DECLARE (optional), BEGIN (required), EXCEPTION (optional), END; (required)."],
+ ["PL/SQL",":= vs =","':=' assigns a value. '=' compares two values."],
+ ["PL/SQL","What is %TYPE?","Gives a variable the same data type as a column: l_price demo_product_info.list_price%TYPE;"],
+ ["PL/SQL","What is %ROWTYPE?","A record with the structure of a whole table row: l_cust demo_customers%ROWTYPE; then l_cust.cust_first_name."],
+ ["PL/SQL","SELECT … INTO returns 0 rows. 2 rows?","0 rows → NO_DATA_FOUND. 2+ rows → TOO_MANY_ROWS."],
+ ["PL/SQL","Can SELECT COUNT(*) INTO raise NO_DATA_FOUND?","No. COUNT always returns one row (maybe 0)."],
+ ["PL/SQL","How is 'else if' spelled in PL/SQL?","ELSIF"],
+ ["PL/SQL","How does a CASE statement end vs a CASE expression?","Statement: END CASE;  Expression: END"],
+ ["PL/SQL","CASE with no match and no ELSE?","Expression returns NULL. Statement raises CASE_NOT_FOUND."],
+ ["PL/SQL","When to use FOR, WHILE, basic LOOP?","FOR: known number of passes. WHILE: repeat while a condition is true (tested first). LOOP: run until EXIT WHEN."],
+ ["PL/SQL","What does FOR i IN REVERSE 1..3 print?","3, 2, 1"],
+ ["PL/SQL","What is an implicit cursor?","The cursor Oracle opens itself for SELECT INTO and DML. Read it with SQL%ROWCOUNT, SQL%FOUND, SQL%NOTFOUND."],
+ ["PL/SQL","4 steps of an explicit cursor?","DECLARE CURSOR → OPEN → FETCH (in a loop, EXIT WHEN %NOTFOUND) → CLOSE."],
+ ["PL/SQL","Explicit cursor attributes?","%FOUND, %NOTFOUND, %ROWCOUNT, %ISOPEN"],
+ ["PL/SQL","What does a cursor FOR loop do for you?","Opens, fetches each row into the record and closes automatically."],
+ ["PL/SQL","Procedure vs function?","Procedure performs an action (results via OUT). Function must RETURN exactly one value and can be used in SELECT."],
+ ["PL/SQL","IN, OUT, IN OUT?","IN: value goes in, read-only (default). OUT: value comes back. IN OUT: goes in, changed, comes back."],
+ ["PL/SQL","Why can't you call p(7, 14) when the 2nd parameter is OUT?","OUT needs a variable to write into. A literal can't receive a value."],
+ ["PL/SQL","How do you call a procedure? A function?","Procedure: BEGIN p(1); END;  Function: SELECT f(1) FROM dual; or x := f(1);"],
+ ["PL/SQL","Two parts of a package, and the compile order?","Specification (public list) first, then Body (the code)."],
+ ["PL/SQL","How do you call something inside a package?","Dot notation: package_name.procedure_name(...)"],
+ ["PL/SQL","Is an item declared only in the package body visible outside?","No. It is private. Only spec items are public."],
+ ["PL/SQL","Where do you see if a stored program compiled, and its errors?","USER_OBJECTS (status VALID/INVALID) and USER_ERRORS (line, position, text)."],
+ ["PL/SQL","Name 5 predefined exceptions.","NO_DATA_FOUND, TOO_MANY_ROWS, ZERO_DIVIDE, DUP_VAL_ON_INDEX, VALUE_ERROR (plus OTHERS as catch-all)."],
+ ["PL/SQL","How to declare and raise your own exception?","e_bad EXCEPTION; in DECLARE, RAISE e_bad; in BEGIN, WHEN e_bad THEN … in EXCEPTION."],
+ ["PL/SQL","RAISE_APPLICATION_ERROR number range?","-20000 to -20999. Example: RAISE_APPLICATION_ERROR(-20001,'Quantity must be greater than zero');"],
+ ["PL/SQL","SQLCODE vs SQLERRM?","SQLCODE = error number. SQLERRM = error message text."],
+ ["PL/SQL","What happens to lines after the one that raised an error?","They never run. Control jumps to the EXCEPTION section."],
+ ["PL/SQL","What does ROLLBACK TO savepoint undo?","Only the changes made after that savepoint."],
+ ["PL/SQL","Trigger vs procedure?","A trigger fires automatically on an event (INSERT/UPDATE/DELETE). A procedure runs only when called."],
+ ["APEX","What is an APEX application?","A group of web pages that read and manage database records."],
+ ["APEX","Workspace vs schema?","A workspace is where developers sign in and build apps. It is linked to a database schema that holds the tables."],
+ ["APEX","SQL Commands vs SQL Scripts vs Object Browser?","SQL Commands: run one statement/block. SQL Scripts: run a saved multi-statement file. Object Browser: inspect/create objects with wizards."],
+ ["APEX","Path to create a new app?","App Builder → Create → Use Create App Wizard → name → add pages → Create Application → Run."],
+ ["APEX","3 areas of Page Designer?","Left: what is on the page (Rendering, Dynamic Actions, Processing). Center: layout. Right: Property Editor."],
+ ["APEX","Page, region, item?","A page contains regions (boxes like a report or form); regions contain items (fields like P10_CREDIT_LIMIT) and buttons."],
+ ["APEX","Interactive Report vs Classic Report?","IR: users search, filter, sort, hide columns, save reports, download via Actions. Classic: a simple list the developer formats."],
+ ["APEX","Which page type edits many rows at once?","Interactive Grid (when editing is enabled)."],
+ ["APEX","Which page type edits an order and its items together?","Master Detail."],
+ ["APEX","What does 'Include Form Page' do?","Creates a linked form: Create button adds a row, pencil icon edits a row."],
+ ["APEX","Modal Dialog vs Drawer?","Modal Dialog opens centered. Drawer slides in from the side (Dialog Template = Drawer). Neither changes tables."],
+ ["APEX","LOV query: which column is shown and which is saved?","display_value (state_name) is shown; return_value (state_id) is saved."],
+ ["APEX","How do you use a page item in SQL?","As a bind variable with a colon: WHERE customer_id = :P10_CUSTOMER_ID"],
+ ["APEX","Validation vs Dynamic Action?","Validation runs on submit and can stop the save. Dynamic Action reacts to browser events (show/hide); it doesn't protect data."],
+ ["APEX","Where are breadcrumbs edited?","Shared Components → Navigation → Breadcrumbs."],
+ ["APEX","What do Theme Roller and Quick Edit do?","Theme Roller changes colours/style (Save As new style). Quick Edit: click a component on the running page to open it in Page Designer."],
+ ["APEX","Changing a label: does it change the table column?","No. Labels, titles and headings only change what users see."],
+];
+let known=new Set(store.get("dbp_known",[])),fTopic="All",deck=[],fi=0;
+$("#fcFilter").innerHTML=["All","SQL","PL/SQL","APEX"].map(t=>`<button aria-pressed="${t==="All"}" data-t="${t}">${t}</button>`).join("");
+const buildDeck=()=>{deck=CARDS.map((c,i)=>i).filter(i=>(fTopic==="All"||CARDS[i][0]===fTopic)&&!known.has(i));if(fi>=deck.length)fi=0;showCard()};
+const showCard=()=>{
+  $("#fc").classList.remove("flip");
+  const tot=CARDS.filter(c=>fTopic==="All"||c[0]===fTopic).length;
+  if(!deck.length){$("#fcTopic").textContent="";$("#fcQ").textContent="You know every card in this pile. Reset to go again.";$("#fcA").textContent="";$("#fcCount").textContent=`${tot} of ${tot} known`;return}
+  const c=CARDS[deck[fi]];
+  $("#fcTopic").textContent=c[0];$("#fcQ").textContent=c[1];$("#fcA").textContent=c[2];
+  $("#fcCount").textContent=`Card ${fi+1} of ${deck.length} left · ${tot-deck.length} known`;
+};
+const flip=()=>$("#fc").classList.toggle("flip");
+$("#fc").addEventListener("click",flip);
+$("#fc").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}});
+const move=d=>{if(deck.length){fi=(fi+d+deck.length)%deck.length;showCard()}};
+$("#fcNext").onclick=()=>move(1);$("#fcPrev").onclick=()=>move(-1);$("#fcAgain").onclick=()=>move(1);
+$("#fcGot").onclick=()=>{if(!deck.length)return;known.add(deck[fi]);store.set("dbp_known",[...known]);deck.splice(fi,1);if(fi>=deck.length)fi=0;showCard()};
+$("#fcReset").onclick=()=>{known=new Set();store.set("dbp_known",[]);buildDeck()};
+$("#fcFilter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fTopic=b.dataset.t;document.querySelectorAll("#fcFilter button").forEach(x=>x.setAttribute("aria-pressed",x===b));fi=0;buildDeck()});
+document.addEventListener("keydown",e=>{if(!$("#s-cards").classList.contains("on")||e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")move(1);if(e.key==="ArrowLeft")move(-1)});
+buildDeck();
+
+/* ---------- quiz ---------- */
+const Q=[
+ ["SQL","Which constraint stops two customers from having the same CUSTOMER_ID and stops it being empty?",["UNIQUE","PRIMARY KEY","CHECK","FOREIGN KEY"],1,"A primary key is UNIQUE + NOT NULL. UNIQUE alone allows NULL."],
+ ["SQL","You insert an order for customer_id 999, which does not exist. What happens?",["Row is inserted with NULL","ORA-02291 parent key not found","ORA-00001 unique constraint violated","Customer 999 is created"],1,"The foreign key demands the parent row exist."],
+ ["SQL","Which table must be created last?",["DEMO_ORDERS","DEMO_CUSTOMERS","DEMO_ORDER_ITEMS","DEMO_STATES"],2,"ORDER_ITEMS references both ORDERS and PRODUCT_INFO."],
+ ["SQL","You delete an order from DEMO_ORDERS. What happens to its lines in DEMO_ORDER_ITEMS?",["Error: child record found","They are deleted too (ON DELETE CASCADE)","They stay with order_id NULL","Nothing"],1,"demo_items_order_fk is defined with ON DELETE CASCADE."],
+ ["SQL","Which constraint would reject list_price = -5?",["NOT NULL","CHECK (list_price >= 0)","PRIMARY KEY","DEFAULT 0"],1,"CHECK restricts allowed values."],
+ ["SQL","What is TRUE about an index?",["It is a business rule","It speeds up searches but slows DML","ROLLBACK removes it","It stores a query"],1,"An index is a physical access structure with a DML cost."],
+ ["SQL","A transaction gets NEXTVAL = 1001 then rolls back. Next NEXTVAL?",["1001","1002","1000","Error"],1,"Sequence values are never rolled back; gaps are normal."],
+ ["SQL","What does a (normal) view store?",["A copy of the rows","Only the SELECT definition","An index","Nothing until refreshed"],1,"A view is a saved query. A materialized view stores rows."],
+ ["SQL","In the Object Browser View wizard, what do you paste in SQL Query?",["CREATE VIEW … AS SELECT …","Only the SELECT","The table name","A PL/SQL block"],1,"The wizard generates CREATE VIEW itself."],
+ ["SQL","Seed data: Amina has 1 order, Omar has none. LEFT JOIN customers to orders with COUNT(o.order_id). Result?",["Amina 1 only","Amina 1, Omar 0","Amina 1, Omar 1","Omar 0 only"],1,"LEFT keeps Omar; COUNT(column) ignores the NULL."],
+ ["SQL","Same query but with COUNT(*). What does Omar get?",["0","1","NULL","Error"],1,"COUNT(*) counts the NULL-extended row."],
+ ["SQL","Which keeps every row of BOTH tables?",["INNER JOIN","LEFT JOIN","FULL OUTER JOIN","CROSS JOIN"],2,"FULL OUTER keeps unmatched rows from both sides."],
+ ["SQL","3 states CROSS JOIN 2 products returns how many rows?",["5","3","6","2"],2,"Every combination: 3 × 2."],
+ ["SQL","Which clause filters groups using SUM?",["WHERE","HAVING","ORDER BY","ON"],1,"HAVING runs after GROUP BY."],
+ ["SQL","ORA-00918 column ambiguously defined means…",["Missing table","Same column name in two joined tables without an alias prefix","Duplicate primary key","Wrong data type"],1,"Prefix columns with table aliases: c.customer_id."],
+ ["PL/SQL","Which part of a PL/SQL block is required?",["DECLARE","BEGIN … END","EXCEPTION","All of them"],1,"DECLARE and EXCEPTION are optional."],
+ ["PL/SQL","Which line assigns 10 to l_x?",["l_x = 10;","l_x := 10;","SET l_x = 10;","l_x == 10;"],1,":= assigns, = compares."],
+ ["PL/SQL","l_price demo_product_info.list_price%TYPE gives l_price…",["The value of list_price","The same data type as list_price","A whole row","A cursor"],1,"%TYPE copies a column's type. %ROWTYPE copies a row."],
+ ["PL/SQL","SELECT list_price INTO l_p FROM demo_product_info; with 2 products raises…",["NO_DATA_FOUND","TOO_MANY_ROWS","VALUE_ERROR","Nothing"],1,"SELECT INTO needs exactly one row."],
+ ["PL/SQL","Correct keyword for 'else if'?",["ELSEIF","ELSE IF","ELSIF","ELIF"],2,"PL/SQL uses ELSIF."],
+ ["PL/SQL","How does a CASE statement end?",["END","END CASE;","ENDCASE","END IF;"],1,"Statement ends END CASE; an expression ends END."],
+ ["PL/SQL","A CASE expression has no matching WHEN and no ELSE. It…",["Raises CASE_NOT_FOUND","Returns NULL","Returns 0","Won't compile"],1,"Only the CASE statement raises CASE_NOT_FOUND."],
+ ["PL/SQL","Which loop checks its condition BEFORE every pass?",["Basic LOOP","WHILE","FOR … REVERSE","Cursor FOR loop"],1,"WHILE can run zero times."],
+ ["PL/SQL","In a numeric FOR loop, what must you NOT write?",["END LOOP","i := i + 1","IN 1..5","LOOP"],1,"The counter is automatic and read-only."],
+ ["PL/SQL","Correct explicit cursor order?",["FETCH, OPEN, CLOSE","OPEN, FETCH, CLOSE","OPEN, CLOSE, FETCH","DECLARE, CLOSE, OPEN"],1,"Declare, open, fetch in a loop, close."],
+ ["PL/SQL","Where should EXIT WHEN c%NOTFOUND go?",["Before FETCH","Right after FETCH","After CLOSE","In DECLARE"],1,"Otherwise the last row prints twice."],
+ ["PL/SQL","After UPDATE … WHERE product_id = 999 (no such row), SQL%ROWCOUNT is…",["NULL","0","1","Error"],1,"No rows matched; no exception for DML."],
+ ["PL/SQL","Which can be called inside a SELECT statement?",["Procedure","Function","Anonymous block","Trigger"],1,"SELECT f(x) FROM dual."],
+ ["PL/SQL","A procedure has (p_in IN NUMBER, p_out OUT NUMBER). Which call is valid?",["p(5, 10);","p(5, l_var);","SELECT p(5) FROM dual;","p(l_var);"],1,"OUT needs a variable."],
+ ["PL/SQL","Default parameter mode?",["OUT","IN OUT","IN","None"],2,"IN is the default."],
+ ["PL/SQL","A function reaches END without RETURN. Result?",["Returns NULL quietly","ORA-06503 function returned without value","Returns 0","Won't compile"],1,"Every path must RETURN."],
+ ["PL/SQL","Which package part must be compiled first?",["Body","Specification","Either","Neither"],1,"Spec, then body, then call."],
+ ["PL/SQL","How do you call show_count in package dbp_pkg?",["show_count.dbp_pkg;","dbp_pkg.show_count;","dbp_pkg->show_count;","CALL show_count;"],1,"Dot notation."],
+ ["PL/SQL","A function defined only in the package BODY is…",["Public","Private to the package","Invalid","A trigger"],1,"Only spec items are public."],
+ ["PL/SQL","Valid error number for RAISE_APPLICATION_ERROR?",["-1","20001","-20001","-30001"],2,"Range -20000 to -20999."],
+ ["PL/SQL","Inserting 'NY' into demo_states when NY exists raises…",["NO_DATA_FOUND","DUP_VAL_ON_INDEX","ZERO_DIVIDE","VALUE_ERROR"],1,"Duplicate primary key value (ORA-00001)."],
+ ["PL/SQL","l_x := 10 / 0; raises…",["VALUE_ERROR","ZERO_DIVIDE","NO_DATA_FOUND","OTHERS only"],1,"Divide by zero, ORA-01476."],
+ ["PL/SQL","Which handler should come LAST?",["NO_DATA_FOUND","TOO_MANY_ROWS","OTHERS","Any order"],2,"OTHERS catches everything, so it goes last."],
+ ["PL/SQL","SAVEPOINT a; UPDATE 1; SAVEPOINT b; UPDATE 2; ROLLBACK TO b; Which updates remain?",["None","Update 1 only","Update 2 only","Both"],1,"Rollback to b undoes only work after b."],
+ ["PL/SQL","What runs automatically when a row is inserted?",["Procedure","Function","Trigger","Package"],2,"Triggers fire on DML events."],
+ ["APEX","An APEX application is…",["A database table","A group of web pages that read and manage database records","A PL/SQL package","A SQL script"],1,"The professor's definition."],
+ ["APEX","Which SQL Workshop tool runs one statement or one block?",["Object Browser","SQL Commands","SQL Scripts","App Builder"],1,"SQL Scripts runs saved multi-statement files."],
+ ["APEX","Path to create an app?",["SQL Workshop → Create","App Builder → Create → Use Create App Wizard","Shared Components → Create","Object Browser → Create App"],1,"Then Create Application and Run."],
+ ["APEX","Which Page Designer pane holds the Property Editor?",["Left","Center","Right","Bottom"],2,"Left = tree, center = layout, right = properties."],
+ ["APEX","Users must search, filter, highlight and download CSV. Best page type?",["Classic Report","Interactive Report","Blank Page","Form"],1,"IR has the Actions menu."],
+ ["APEX","Users must edit many product rows at once.",["Form","Interactive Grid","Cards","Chart"],1,"Interactive Grid, editing enabled."],
+ ["APEX","Show an order with its items and edit both.",["Master Detail","Calendar","Cards","Faceted Search"],0,"Master Detail = header + lines."],
+ ["APEX","In an LOV query, which column is saved in the table?",["display_value","return_value","Both","Neither"],1,"Show STATE_NAME, save STATE_ID."],
+ ["APEX","How is page item P10_CUSTOMER_ID used in a region's SQL?",["P10_CUSTOMER_ID","&P10_CUSTOMER_ID","@P10_CUSTOMER_ID",":P10_CUSTOMER_ID"],3,"Bind variable with a colon."],
+ ["APEX","What actually stops bad data being saved?",["Dynamic Action","Validation (and database constraints)","Theme Roller","Breadcrumb"],1,"Dynamic Actions only change the screen."],
+ ["APEX","A page contains…",["Workspaces","Regions, which contain items and buttons","Schemas","Packages"],1,"Page → region → item."],
+ ["APEX","Where do you edit breadcrumb entries?",["Theme Roller","Shared Components → Navigation → Breadcrumbs","SQL Commands","Object Browser"],1,"Shared Components hold app-wide parts."],
+ ["APEX","You change a form label from CUST_FIRST_NAME to First Name. The table column…",["Is renamed","Stays CUST_FIRST_NAME","Is dropped","Becomes NULL"],1,"Labels only change the display."],
+ ["APEX","Saving an order item before its order exists gives…",["ORA-02291","ORA-00001","ORA-01403","Nothing"],0,"Enter parent tables first."]
+];
+let qOrder=Q.map((_,i)=>i),qAns=store.get("dbp_qans",{}),qTopic="All";
+$("#qFilter").innerHTML=["All","SQL","PL/SQL","APEX"].map(t=>`<button aria-pressed="${t==="All"}" data-t="${t}">${t}</button>`).join("");
+const drawQuiz=()=>{
+  const list=qOrder.filter(i=>qTopic==="All"||Q[i][0]===qTopic);
+  $("#qz").innerHTML=list.map((i,n)=>{const [t,q,o,a,w]=Q[i],picked=qAns[i];
+    return `<div class="qitem${picked!=null?" done":""}" data-i="${i}"><p>${n+1}. ${esc(q)}</p><div class="opts">${o.map((x,k)=>`<button data-k="${k}" class="${picked!=null&&k===a?"right":picked===k&&k!==a?"wrong":""}"><b>${"ABCD"[k]}</b><span>${esc(x)}</span></button>`).join("")}</div><div class="why">${picked===a?"Correct. ":"Answer: "+"ABCD"[a]+". "}${esc(w)}</div></div>`}).join("");
+  const done=list.filter(i=>qAns[i]!=null),right=done.filter(i=>qAns[i]===Q[i][3]).length;
+  $("#qsc").textContent=`${right} / ${done.length}`+(done.length===list.length&&list.length?` of ${list.length}`:"");
+  $("#qmeter").style.width=(list.length?done.length/list.length*100:0)+"%";
+};
+$("#qz").addEventListener("click",e=>{const b=e.target.closest(".opts button");if(!b)return;const it=b.closest(".qitem"),i=+it.dataset.i;if(qAns[i]!=null)return;qAns[i]=+b.dataset.k;store.set("dbp_qans",qAns);drawQuiz()});
+$("#qShuffle").onclick=()=>{qAns={};store.set("dbp_qans",{});for(let i=qOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qOrder[i],qOrder[j]]=[qOrder[j],qOrder[i]]}drawQuiz()};
+$("#qFilter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;qTopic=b.dataset.t;document.querySelectorAll("#qFilter button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawQuiz()});
+drawQuiz();
+
+/* ---------- predict output ---------- */
+const PO=[
+ ["Variables",`DECLARE
+  l_quantity NUMBER := 2;
+  l_price    NUMBER := 15;
+  l_total    NUMBER;
+BEGIN
+  l_total := l_quantity * l_price;
+  DBMS_OUTPUT.PUT_LINE('Total=' || l_total);
+END;`,"Total=30"],
+ ["IF / ELSIF",`DECLARE
+  l_mark NUMBER := 95;
+BEGIN
+  IF l_mark >= 60 THEN
+    DBMS_OUTPUT.PUT_LINE('Pass');
+  ELSIF l_mark >= 90 THEN
+    DBMS_OUTPUT.PUT_LINE('Excellent');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Try again');
+  END IF;
+END;`,"Pass\n\nTrap: >= 60 is tested first and is already TRUE, so 'Excellent' is never reached. Put the highest threshold first."],
+ ["Searched CASE",`DECLARE
+  l_score NUMBER := 85;
+  l_grade VARCHAR2(1);
+BEGIN
+  l_grade := CASE WHEN l_score >= 90 THEN 'A'
+                  WHEN l_score >= 70 THEN 'B'
+                  ELSE 'C' END;
+  DBMS_OUTPUT.PUT_LINE('Grade = ' || l_grade);
+END;`,"Grade = B"],
+ ["FOR loop",`DECLARE
+  l_total NUMBER := 0;
+BEGIN
+  FOR i IN 1..5 LOOP
+    l_total := l_total + i;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Sum = ' || l_total);
+END;`,"Sum = 15"],
+ ["WHILE loop",`DECLARE
+  l_n NUMBER := 5;
+BEGIN
+  WHILE l_n <= 3 LOOP
+    DBMS_OUTPUT.PUT_LINE('Number ' || l_n);
+    l_n := l_n + 1;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Done');
+END;`,"Done\n\nThe condition is FALSE at the start, so WHILE runs zero times."],
+ ["Basic LOOP",`DECLARE
+  l_counter PLS_INTEGER := 0;
+BEGIN
+  LOOP
+    l_counter := l_counter + 1;
+    EXIT WHEN l_counter > 2;
+    DBMS_OUTPUT.PUT_LINE('Row ' || l_counter);
+  END LOOP;
+END;`,"Row 1\nRow 2"],
+ ["REVERSE",`BEGIN
+  FOR i IN REVERSE 1..3 LOOP
+    DBMS_OUTPUT.PUT_LINE('Step ' || i);
+  END LOOP;
+END;`,"Step 3\nStep 2\nStep 1"],
+ ["Explicit cursor",`DECLARE
+  CURSOR c_products IS
+    SELECT product_name FROM demo_product_info
+    ORDER BY product_name;
+  l_name demo_product_info.product_name%TYPE;
+BEGIN
+  OPEN c_products;
+  LOOP
+    FETCH c_products INTO l_name;
+    EXIT WHEN c_products%NOTFOUND;
+    DBMS_OUTPUT.PUT_LINE('Product: ' || l_name);
+  END LOOP;
+  CLOSE c_products;
+END;`,"Product: Training Laptop\nProduct: Training Mouse"],
+ ["Implicit cursor",`BEGIN
+  UPDATE demo_product_info
+  SET list_price = list_price
+  WHERE product_avail = 'Y';
+  DBMS_OUTPUT.PUT_LINE('Rows=' || SQL%ROWCOUNT);
+  ROLLBACK;
+END;`,"Rows=2\n\nBoth products are available. Matched rows count even when the value doesn't really change."],
+ ["NO_DATA_FOUND",`DECLARE
+  l_price NUMBER;
+BEGIN
+  SELECT list_price INTO l_price FROM demo_product_info
+  WHERE product_name = 'Not in this catalog';
+  DBMS_OUTPUT.PUT_LINE('Price found');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('Product not found');
+END;`,"Product not found\n\n'Price found' never prints: control jumps to EXCEPTION."],
+ ["RAISE_APPLICATION_ERROR",`DECLARE
+  l_qty NUMBER := 0;
+BEGIN
+  IF l_qty <= 0 THEN
+    RAISE_APPLICATION_ERROR(-20001, 'Quantity must be greater than zero');
+  END IF;
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('Code=' || SQLCODE || ' ' || SQLERRM);
+END;`,"Code=-20001 ORA-20001: Quantity must be greater than zero"],
+ ["IN and IN OUT",`CREATE OR REPLACE PROCEDURE dbp_double_qty(p_qty IN NUMBER, p_result OUT NUMBER) AS
+BEGIN p_result := p_qty * 2; END;
+/
+CREATE OR REPLACE PROCEDURE dbp_add_one(p_number IN OUT NUMBER) AS
+BEGIN p_number := p_number + 1; END;
+/
+DECLARE
+  l_answer NUMBER;
+  l_value  NUMBER := 5;
+BEGIN
+  dbp_double_qty(3, l_answer);
+  dbp_add_one(l_value);
+  DBMS_OUTPUT.PUT_LINE('Answer = ' || l_answer);
+  DBMS_OUTPUT.PUT_LINE('After = ' || l_value);
+END;`,"Answer = 6\nAfter = 6"],
+ ["Two savepoints",`-- product price starts at 15
+SAVEPOINT sp_start;
+UPDATE demo_product_info SET list_price = list_price + 5  WHERE product_id = l_id;
+SAVEPOINT sp_second;
+UPDATE demo_product_info SET list_price = list_price + 10 WHERE product_id = l_id;
+-- print price
+ROLLBACK TO sp_second;
+-- print price
+ROLLBACK TO sp_start;
+-- print price`,"30\n20\n15\n\nROLLBACK TO sp_second keeps the +5 made before that bookmark."],
+ ["Package",`CREATE OR REPLACE PACKAGE dbp_simple_pkg AS
+  FUNCTION total(p_qty NUMBER, p_price NUMBER) RETURN NUMBER;
+  PROCEDURE greet(p_name VARCHAR2);
+END dbp_simple_pkg;
+/
+CREATE OR REPLACE PACKAGE BODY dbp_simple_pkg AS
+  FUNCTION total(p_qty NUMBER, p_price NUMBER) RETURN NUMBER IS
+  BEGIN RETURN p_qty * p_price; END;
+  PROCEDURE greet(p_name VARCHAR2) IS
+  BEGIN DBMS_OUTPUT.PUT_LINE('Welcome ' || p_name); END;
+END dbp_simple_pkg;
+/
+BEGIN
+  dbp_simple_pkg.greet('Amina');
+  DBMS_OUTPUT.PUT_LINE(dbp_simple_pkg.total(2, 15));
+END;`,"Welcome Amina\n30"],
+ ["LEFT JOIN + filter",`SELECT c.cust_first_name, o.order_total
+FROM demo_customers c
+LEFT JOIN demo_orders o
+  ON o.customer_id = c.customer_id
+ AND o.order_total >= 100;`,"Amina  (null)\nOmar   (null)\n\nAmina's only order is 30, so nothing matches, but LEFT JOIN keeps both customers. Move the filter to WHERE and you get 0 rows."],
+ ["Final challenge",`DECLARE
+  l_qty NUMBER := 4; l_price NUMBER := 15;
+  l_total NUMBER; l_level VARCHAR2(20);
+BEGIN
+  SELECT l_qty * l_price INTO l_total FROM dual;
+  l_level := CASE WHEN l_total >= 100 THEN 'High'
+                  WHEN l_total >= 50  THEN 'Medium'
+                  ELSE 'Low' END;
+  DBMS_OUTPUT.PUT_LINE('Total = ' || l_total);
+  DBMS_OUTPUT.PUT_LINE('Level = ' || l_level);
+  FOR i IN 1..2 LOOP
+    DBMS_OUTPUT.PUT_LINE('Item ' || i);
+  END LOOP;
+END;`,"Total = 60\nLevel = Medium\nItem 1\nItem 2"]
+];
+$("#po").innerHTML=PO.map(([t,c,o],i)=>`<details><summary>${i+1}. ${esc(t)}</summary><div class="in"><div class="out">${esc(o)}</div></div></details><pre style="margin:-6px 0 18px">${esc(c)}</pre>`).join("");
+}
+</script>
+</body>
+</html>
